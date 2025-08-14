@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صحّتي اليومية</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f8f9fa;
+            color: #333;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        header img {
+            height: 50px;
+        }
+        nav {
+            background: #4caf50;
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            background: #45a049;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        nav a:hover {
+            background: #3e8e41;
+        }
+        section {
+            padding: 15px;
+            display: none;
+        }
+        section.active {
+            display: block;
+        }
+        button {
+            padding: 8px 12px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        input {
+            padding: 5px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="index/logo.png.png" alt="شعار صحّتي اليومية">
+    <h1>صحّتي اليومية</h1>
+</header>
+
+<nav>
+    <a href="#" onclick="showSection('water')">الماء</a>
+    <a href="#" onclick="showSection('bmi')">BMI</a>
+    <a href="#" onclick="showSection('sleep')">النوم</a>
+    <a href="#" onclick="showSection('data')">البيانات</a>
+</nav>
+
+<section id="water" class="active">
+    <h2>متابعة شرب الماء</h2>
+    <label>هدفك اليومي (أكواب): <input type="number" id="waterGoal" value="8"></label><br>
+    <button onclick="addWater()">شربت كوب</button>
+    <button onclick="undoWater()">تراجع</button>
+    <p id="waterStatus"></p>
+</section>
+
+<section id="bmi">
+    <h2>حساب مؤشر كتلة الجسم (BMI)</h2>
+    <label>الطول (سم): <input type="number" id="height"></label><br>
+    <label>الوزن (كجم): <input type="number" id="weight"></label><br>
+    <button onclick="calculateBMI()">احسب BMI</button>
+    <p id="bmiResult"></p>
+</section>
+
+<section id="sleep">
+    <h2>متابعة النوم</h2>
+    <label>وقت النوم: <input type="time" id="sleepTime"></label><br>
+    <label>وقت الاستيقاظ: <input type="time" id="wakeTime"></label><br>
+    <button onclick="logSleep()">تسجيل النوم</button>
+    <p id="sleepStatus"></p>
+</section>
+
+<section id="data">
+    <h2>إدارة البيانات</h2>
+    <button onclick="exportData()">تصدير البيانات (CSV)</button>
+    <button onclick="clearToday()">مسح بيانات اليوم</button>
+    <button onclick="clearAll()">إعادة ضبط الكل</button>
+</section>
+
+<script>
+    function showSection(id) {
+        document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // ماء
+    let waterCount = 0;
+    function addWater() {
+        waterCount++;
+        updateWaterStatus();
+    }
+    function undoWater() {
+        if (waterCount > 0) {
+            waterCount--;
+            updateWaterStatus();
+        }
+    }
+    function updateWaterStatus() {
+        let goal = document.getElementById('waterGoal').value;
+        document.getElementById('waterStatus').innerText =
+            `شربت ${waterCount} من ${goal} كوب (${Math.round((waterCount/goal)*100)}%)`;
+    }
+
+    // BMI مع التصنيفات
+    function calculateBMI() {
+        let height = document.getElementById('height').value / 100;
+        let weight = document.getElementById('weight').value;
+        if (height > 0 && weight > 0) {
+            let bmi = (weight / (height * height)).toFixed(2);
+            let category = "";
+
+            if (bmi < 18.5) {
+                category = "وزنك أقل من الطبيعي";
+            } else if (bmi >= 18.5 && bmi < 25) {
+                category = "وزنك مثالي";
+            } else if (bmi >= 25 && bmi < 30) {
+                category = "زيادة في الوزن";
+            } else if (bmi >= 30 && bmi < 35) {
+                category = "سمنة درجة أولى";
+            } else if (bmi >= 35 && bmi < 40) {
+                category = "سمنة درجة ثانية";
+            } else {
+                category = "سمنة مفرطة";
+            }
+
+            document.getElementById('bmiResult').innerText = `BMI: ${bmi} - ${category}`;
+        } else {
+            document.getElementById('bmiResult').innerText = "أدخل القيم صحيحة";
+        }
+    }
+
+    // النوم
+    function logSleep() {
+        let sleepTime = document.getElementById('sleepTime').value;
+        let wakeTime = document.getElementById('wakeTime').value;
+        if (sleepTime && wakeTime) {
+            document.getElementById('sleepStatus').innerText =
+                `نمت من ${sleepTime} حتى ${wakeTime}`;
+        } else {
+            document.getElementById('sleepStatus').innerText = "أدخل الوقتين";
+        }
+    }
+
+    // البيانات
+    function exportData() {
+        alert("هنا ممكن نضيف تصدير CSV لاحقاً");
+    }
+    function clearToday() {
+        waterCount = 0;
+        updateWaterStatus();
+        alert("تم مسح بيانات اليوم");
+    }
+    function clearAll() {
+        waterCount = 0;
+        updateWaterStatus();
+        alert("تم مسح كل البيانات");
+    }
+
+    updateWaterStatus();
+</script>
+
+</body>
+</html>
